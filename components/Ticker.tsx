@@ -1,10 +1,11 @@
 const ITEMS = [
   "Free for every LLB student",
-  "Case briefs and solved papers",
+  "Last 3 years of past papers",
+  "Bare acts for every paper",
   "BNS · BNSS · BSA covered",
   "Mumbai University LLB, semester by semester",
   "No sign-up to start reading",
-  "Every note checked by a senior",
+  "Official MU syllabus and exam rules",
 ];
 
 export default function Ticker() {

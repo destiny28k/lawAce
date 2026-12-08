@@ -24,7 +24,7 @@ const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: [
 export const metadata: Metadata = {
   title: "LawAce — The law, annotated",
   description:
-    "Case briefs, subject notes and solved past papers for Indian law students, written by toppers and reviewed by seniors.",
+    "Past papers, bare acts and the official syllabus for every Mumbai University LLB and BA LLB paper, sorted by semester. Free, no sign-up.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { OPEN_SUBJECT_EVENT, OPEN_TAB_EVENT, ROMAN, SUBJECTS, TYPE_LABEL, subjectColor, type NoteType } from "@/lib/data";
+import { OPEN_SUBJECT_EVENT, OPEN_TAB_EVENT, ROMAN, SEARCH_EVENT, SUBJECTS, TYPE_LABEL, subjectColor, type NoteType } from "@/lib/data";
 
 /** A published note, as the library card needs it. */
 export type LibNote = {
@@ -12,7 +12,10 @@ export type LibNote = {
   subject: string | null;
   paper: string;
   author: string;
+  semester: number;
 };
+
+const YEAR = ["First", "First", "Second", "Second", "Third", "Third"];
 
 type Tab = "all" | NoteType;
 
@@ -31,24 +34,38 @@ export default function Library({ notes }: { notes: LibNote[] }) {
   const [subject, setSubject] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("all");
   const [saved, setSaved] = useState<Set<string>>(new Set());
+  const [query, setQuery] = useState("");
+  // Past papers open on semester cards; picking one narrows the list to that semester.
+  const [sem, setSem] = useState<number | null>(null);
 
   // The "Start here" picker opens a subject by sending this event.
   useEffect(() => {
     const onOpen = (e: Event) => {
       setSubject((e as CustomEvent<string>).detail);
       setTab("all");
+      setQuery("");
       document.getElementById("library")?.scrollIntoView({ behavior: "smooth" });
     };
     // The hero's quick-start tiles switch the note type the same way.
     const onTab = (e: Event) => {
       setTab((e as CustomEvent<NoteType>).detail);
       setSubject(null);
+      setQuery("");
     };
+    // The hero search box sends a query; every word must appear in the title, paper or subject.
+    const onSearch = (e: Event) => {
+      setQuery((e as CustomEvent<string>).detail);
+      setSubject(null);
+      setTab("all");
+      document.getElementById("library")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.addEventListener(SEARCH_EVENT, onSearch);
     window.addEventListener(OPEN_SUBJECT_EVENT, onOpen);
     window.addEventListener(OPEN_TAB_EVENT, onTab);
     return () => {
       window.removeEventListener(OPEN_SUBJECT_EVENT, onOpen);
       window.removeEventListener(OPEN_TAB_EVENT, onTab);
+      window.removeEventListener(SEARCH_EVENT, onSearch);
     };
   }, []);
 
@@ -69,7 +86,24 @@ export default function Library({ notes }: { notes: LibNote[] }) {
     });
 
   const current = SUBJECTS.find((s) => s.name === subject);
-  const visible = notes.filter((n) => (tab === "all" || n.type === tab) && (!subject || n.subject === subject || n.paper === subject));
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (n: LibNote) => {
+    const text = `${n.title} ${n.paper} ${n.subject ?? ""}`.toLowerCase();
+    return words.every((w) => text.includes(w));
+  };
+  const bySem = tab === "pyq" && !subject && !query;
+  const visible = notes.filter(
+    (n) =>
+      (tab === "all" || n.type === tab) &&
+      (!subject || n.subject === subject || n.paper === subject) &&
+      matches(n) &&
+      (!bySem || !sem || n.semester === sem),
+  );
+  const pyqSems = [1, 2, 3, 4, 5, 6]
+    .map((s) => ({ s, n: notes.filter((x) => x.type === "pyq" && x.semester === s).length }))
+    .filter((x) => x.n > 0);
+  // Only offer tabs for types that have something published.
+  const tabs = TABS.filter((t) => t.key === "all" || notes.some((n) => n.type === t.key));
 
   return (
     <>
@@ -109,25 +143,55 @@ export default function Library({ notes }: { notes: LibNote[] }) {
         <div className="sechead">
           <div>
             <div className="eyebrow"><b>§ 03</b> The library</div>
-            <h2>Read what the<br /><em>toppers</em> read.</h2>
+            <h2>Everything for<br />your <em>paper.</em></h2>
           </div>
-          <p>Every note shows who wrote it and is checked by a senior before it goes up. Save the ones you need to your own folder for exam week.</p>
+          <p>Past papers from the last three years, bare acts and the official syllabus, each filed under the paper it belongs to. Notes are added as they&apos;re ready.</p>
         </div>
         <div className="lib-top">
           <div className="tabs">
-            {TABS.map((t) => (
+            {tabs.map((t) => (
               <button key={t.key} className={tab === t.key ? "on" : ""} onClick={() => setTab(t.key)}>
                 {t.label}
               </button>
             ))}
           </div>
-          <div className="filter-pill">
-            Subject: <b>{subject ?? "All"}</b>
-            {subject && (
-              <b role="button" onClick={() => setSubject(null)} aria-label="Clear subject"> ×</b>
-            )}
-          </div>
+          {query ? (
+            <div className="filter-pill">
+              Search: <b>{query}</b>
+              <b role="button" onClick={() => setQuery("")} aria-label="Clear search"> ×</b>
+            </div>
+          ) : (
+            <div className="filter-pill">
+              Subject: <b>{subject ?? "All"}</b>
+              {subject && (
+                <b role="button" onClick={() => setSubject(null)} aria-label="Clear subject"> ×</b>
+              )}
+            </div>
+          )}
         </div>
+        {bySem && (
+          <div className="semgrid">
+            {pyqSems.map(({ s, n }) => (
+              <button
+                key={s}
+                className={`semcard ${sem === s ? "on" : ""}`}
+                onClick={() => setSem(sem === s ? null : s)}
+                aria-pressed={sem === s}
+              >
+                <span className="k">Semester</span>
+                <span className="v">Sem {ROMAN[s - 1]}</span>
+                <span className="m">{YEAR[s - 1]} year · {n} {n === 1 ? "paper" : "papers"}</span>
+                <span className="m ba">BA LLB Sem {ROMAN[s + 3]}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {bySem && sem && (
+          <div className="semhead">
+            <button onClick={() => setSem(null)}>← All semesters</button>
+            <span>Sem {ROMAN[sem - 1]} · {visible.length} papers from the last three years</span>
+          </div>
+        )}
         <div className="grid">
           {visible.map((n) => (
             <article className="card" key={n.slug}>
@@ -150,7 +214,7 @@ export default function Library({ notes }: { notes: LibNote[] }) {
                 </span>
                 <span className="ver">
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m3 8 3 3 7-7" /></svg>
-                  Checked
+                  {n.type === "act" || n.type === "syllabus" || n.type === "pyq" ? "Official text" : "Checked"}
                 </span>
               </div>
             </article>
@@ -159,7 +223,9 @@ export default function Library({ notes }: { notes: LibNote[] }) {
             <p className="empty">
               {notes.length === 0
                 ? "The first notes are going up now. Check back soon."
-                : `No notes of this type${subject ? ` in ${subject}` : ""} yet. More are added every week.`}
+                : query
+                  ? `Nothing matches "${query}" yet. Try an act or paper name, like "Contract" or "BNS".`
+                  : `Nothing of this type${subject ? ` in ${subject}` : ""} yet. More is added every week.`}
             </p>
           )}
         </div>

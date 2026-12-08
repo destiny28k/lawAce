@@ -557,3 +557,18 @@ a.card{color:inherit;text-decoration:none;display:block}
 .admin-list small{display:block;color:var(--mute);font-size:12.5px;margin-top:3px}
 .admin-list button{border:1px solid var(--rule);background:none;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;color:var(--ox);cursor:pointer}
 @media (max-width:900px){.admin-grid{grid-template-columns:1fr}}
+
+/* Past papers: semester cards */
+.semgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:30px}
+.semcard{text-align:left;background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:18px 18px 16px;cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit;color:inherit;transition:border-color .25s,transform .25s}
+.semcard:hover{border-color:var(--ox);transform:translateY(-2px)}
+.semcard.on{border:2px solid var(--ox);padding:17px 17px 15px}
+.semcard .k{font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ox)}
+.semcard .v{font-size:26px;letter-spacing:-.02em;color:var(--ink)}
+.semcard .m{font-size:12.5px;color:var(--mute)}
+.semcard .ba{font-size:11.5px}
+.semhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-8px 0 20px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.semhead button{background:none;border:0;padding:0;font:inherit;color:var(--ink2);cursor:pointer}
+.semhead button:hover{color:var(--ox)}
+@media (max-width:1000px){.semgrid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.semgrid{grid-template-columns:repeat(2,1fr)}}

@@ -21,13 +21,14 @@ export default async function Home() {
     subject: n.subject,
     paper: n.paper,
     author: n.author,
+    semester: n.semester,
   }));
 
   return (
     <>
       <Header />
       <main>
-        <Hero />
+        <Hero have={[...new Set(notes.map((n) => n.type))]} />
         <StartHere counts={counts} />
         <Ticker />
         <Library notes={notes} />

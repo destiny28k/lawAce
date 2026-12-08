@@ -57,11 +57,11 @@ export const CITATIONS: Record<string, { court: string; name: string; gist: stri
 };
 
 export const SEARCH_HINTS = [
-  'Search "basic structure doctrine"',
-  'Search "Section 482 BNSS"',
-  'Search "Donoghue v Stevenson"',
-  'Search "Sem V Family Law PYQ"',
-  'Search "Section 10 Contract Act"',
+  'Search "Bharatiya Nyaya Sanhita"',
+  'Search "Hindu Marriage Act"',
+  'Search "Company Law"',
+  'Search "exam pattern"',
+  'Search "Transfer of Property"',
 ];
 
 export function subjectColor(name: string) {
@@ -86,3 +86,6 @@ export const OPEN_SUBJECT_EVENT = "lawace:open-subject";
 
 /** Lets other sections switch the library to a note type (case briefs, past papers…). */
 export const OPEN_TAB_EVENT = "lawace:open-tab";
+
+/** The hero search box sends its query to the library with this event. */
+export const SEARCH_EVENT = "lawace:search";
