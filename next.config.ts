@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
-const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-};
+const nextConfig: NextConfig = {};
 
 export default nextConfig;
+
+// Gives `next dev` the same D1 and R2 bindings the Worker gets in production (local copies in .wrangler/).
+initOpenNextCloudflareForDev();
