@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const where = (n: { university: string; course: string; semester: number }) => {
   const u = UNIVERSITIES.find((x) => x.id === n.university)?.name ?? n.university;
   const c = COURSES.find((x) => x.id === n.course)?.name ?? n.course;
-  return { u, c, s: `Semester ${ROMAN[n.semester - 1]}` };
+  return { u, c, s: n.semester ? `Semester ${ROMAN[n.semester - 1]}` : "All semesters" };
 };
 
 export async function generateMetadata({ params }: PageProps<"/notes/[slug]">): Promise<Metadata> {

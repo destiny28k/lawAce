@@ -2,7 +2,7 @@ import { isAdmin } from "@/lib/admin";
 import { env, slugify } from "@/lib/notes";
 import { papersFor, type CourseId } from "@/lib/syllabus";
 
-const TYPES = ["notes", "brief", "pyq", "moot"];
+const TYPES = ["notes", "brief", "pyq", "moot", "act", "syllabus"];
 const MAX_BYTES = 50 * 1024 * 1024;
 
 const bad = (error: string, status = 400) => Response.json({ error }, { status });

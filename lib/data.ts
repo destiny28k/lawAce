@@ -1,4 +1,4 @@
-export type NoteType = "brief" | "notes" | "pyq" | "moot";
+export type NoteType = "brief" | "notes" | "pyq" | "moot" | "act" | "syllabus";
 
 export type Subject = { name: string; color: string; count: number };
 
@@ -34,6 +34,8 @@ export const TYPE_LABEL: Record<NoteType, string> = {
   notes: "Subject notes",
   pyq: "Past papers",
   moot: "Moot memo",
+  act: "Bare act",
+  syllabus: "Syllabus",
 };
 
 export const NOTES: Note[] = [

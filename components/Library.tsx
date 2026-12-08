@@ -22,6 +22,8 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "notes", label: "Subject notes" },
   { key: "pyq", label: "Past papers" },
   { key: "moot", label: "Moot memos" },
+  { key: "act", label: "Bare acts" },
+  { key: "syllabus", label: "Syllabus" },
 ];
 
 /** The subject shelf and the note library share one filter, so they live together. */

@@ -28,7 +28,7 @@ export async function env() {
 const COLS =
   "id, slug, title, summary, type, university, course, semester, paper, subject, author, pages, file_key, file_size, created_at";
 
-export async function listNotes(limit = 60): Promise<NoteRow[]> {
+export async function listNotes(limit = 300): Promise<NoteRow[]> {
   const { DB } = await env();
   const { results } = await DB.prepare(
     `SELECT ${COLS} FROM notes WHERE published = 1 ORDER BY created_at DESC, id DESC LIMIT ?`,
@@ -55,13 +55,17 @@ export async function relatedNotes(n: NoteRow, limit = 4): Promise<NoteRow[]> {
   return results;
 }
 
-/** "mu|llb3|4|Contract II" → number of notes, so the picker knows which papers have notes. */
+/**
+ * "mu|Contract II" → number of notes, so the picker knows which papers have notes.
+ * Keyed by paper name, not course: BA LLB Sem V–X share the LLB (3 years) papers,
+ * so a document filed once shows up under both courses.
+ */
 export async function paperCounts(): Promise<Record<string, number>> {
   const { DB } = await env();
   const { results } = await DB.prepare(
-    "SELECT university, course, semester, paper, COUNT(*) AS n FROM notes WHERE published = 1 GROUP BY 1, 2, 3, 4",
-  ).all<{ university: string; course: string; semester: number; paper: string; n: number }>();
-  return Object.fromEntries(results.map((r) => [`${r.university}|${r.course}|${r.semester}|${r.paper}`, r.n]));
+    "SELECT university, paper, COUNT(*) AS n FROM notes WHERE published = 1 GROUP BY 1, 2",
+  ).all<{ university: string; paper: string; n: number }>();
+  return Object.fromEntries(results.map((r) => [`${r.university}|${r.paper}`, r.n]));
 }
 
 export function slugify(s: string) {

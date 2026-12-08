@@ -29,13 +29,14 @@ export default function StartHere({ counts }: { counts: Record<string, number> }
   const electives = papers.filter((p) => p.elective);
 
   const row = (p: Paper) => {
-    const n = done ? (counts[`${u.id}|${c.id}|${sem}|${p.name}`] ?? 0) : 0;
+    const key = p.same ?? p.name;
+    const n = done ? (counts[`${u.id}|${key}`] ?? 0) : 0;
     return (
       <div key={p.name} className={`psub ${n ? "" : "soon"}`}>
         <i style={{ background: n && p.shelf ? subjectColor(p.shelf) : "#5C5446" }} />
         <span className="pn">{p.name}</span>
         {n ? (
-          <button className="pgo" onClick={() => open(p.name)}>
+          <button className="pgo" onClick={() => open(key)}>
             {n} {n === 1 ? "note" : "notes"} <Arrow />
           </button>
         ) : (
