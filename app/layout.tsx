@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Caveat, Geist_Mono, Playfair_Display, Roboto } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 /** Roboto for everything: headings, body and reading text. */
@@ -22,6 +23,8 @@ const playfair = Playfair_Display({ variable: "--font-logo", subsets: ["latin"],
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: ["500"] });
 
 const SITE_URL = "https://lawace.in";
+/** Google Analytics 4. Loads only on the live domain, so local and workers.dev visits aren't counted. */
+const GA_ID = "G-FKSC6424DX";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -37,7 +40,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${roboto.variable} ${playfair.variable} ${geistMono.variable} ${caveat.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <Script id="ga" strategy="afterInteractive">{`
+          if (location.hostname === "lawace.in") {
+            var s = document.createElement("script"); s.async = true;
+            s.src = "https://www.googletagmanager.com/gtag/js?id=${GA_ID}";
+            document.head.appendChild(s);
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { dataLayer.push(arguments); };
+            gtag("js", new Date()); gtag("config", "${GA_ID}");
+          }
+        `}</Script>
+      </body>
     </html>
   );
 }
