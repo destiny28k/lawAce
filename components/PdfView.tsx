@@ -22,86 +22,98 @@ export default function PdfView({ src, title }: { src: string; title: string }) 
   return <PdfPages src={src} title={title} />;
 }
 
+type Pdf = { numPages: number; getPage(n: number): Promise<any>; destroy(): Promise<void> }; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+/** One page at a time, with Prev / Next and swipe. Neighbouring pages are pre-drawn so turning is instant. */
 function PdfPages({ src, title }: { src: string; title: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<"loading" | "ok" | "error">("loading");
-  const [pages, setPages] = useState(0);
+  const [pdf, setPdf] = useState<Pdf | null>(null);
+  const [error, setError] = useState(false);
+  const [page, setPage] = useState(1);
+  const stage = useRef<HTMLDivElement>(null);
+  const cache = useRef(new Map<number, Promise<HTMLCanvasElement>>());
+  const touchX = useRef<number | null>(null);
 
   useEffect(() => {
+    let doc: Pdf | undefined;
     let cancelled = false;
-    const holder = box.current!;
-    let observer: IntersectionObserver | undefined;
-    let doc: { destroy(): Promise<void> } | undefined;
-
+    const store = cache.current;
     (async () => {
       try {
         const pdfjs = await import("pdfjs-dist");
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
-        const pdf = await pdfjs.getDocument({ url: src }).promise;
-        doc = pdf;
-        if (cancelled) return;
-        setPages(pdf.numPages);
-        setState("ok");
-
-        const first = await pdf.getPage(1);
-        const base = first.getViewport({ scale: 1 });
-        const slots: HTMLDivElement[] = [];
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const slot = document.createElement("div");
-          slot.className = "pdf-page";
-          slot.style.aspectRatio = `${base.width} / ${base.height}`;
-          slot.dataset.page = String(i);
-          holder.appendChild(slot);
-          slots.push(slot);
-        }
-
-        const drawn = new Set<number>();
-        observer = new IntersectionObserver(
-          (entries) => {
-            for (const e of entries) {
-              const n = Number((e.target as HTMLElement).dataset.page);
-              if (!e.isIntersecting || drawn.has(n)) continue;
-              drawn.add(n);
-              pdf.getPage(n).then((page) => {
-                if (cancelled) return;
-                const slot = e.target as HTMLDivElement;
-                const scale = (slot.clientWidth / page.getViewport({ scale: 1 }).width) * Math.min(window.devicePixelRatio || 1, 2);
-                const vp = page.getViewport({ scale });
-                const canvas = document.createElement("canvas");
-                canvas.width = vp.width;
-                canvas.height = vp.height;
-                slot.style.aspectRatio = `${vp.width} / ${vp.height}`;
-                slot.appendChild(canvas);
-                page.render({ canvasContext: canvas.getContext("2d")!, viewport: vp });
-              });
-            }
-          },
-          { rootMargin: "800px 0px" },
-        );
-        slots.forEach((s) => observer!.observe(s));
+        doc = (await pdfjs.getDocument({ url: src }).promise) as unknown as Pdf;
+        if (cancelled) doc.destroy();
+        else setPdf(doc);
       } catch {
-        if (!cancelled) setState("error");
+        if (!cancelled) setError(true);
       }
     })();
-
     return () => {
       cancelled = true;
-      observer?.disconnect();
+      store.clear();
       doc?.destroy();
-      holder.replaceChildren();
     };
   }, [src]);
 
+  useEffect(() => {
+    if (!pdf || !stage.current) return;
+    const width = stage.current.clientWidth;
+    const draw = (n: number) => {
+      if (n < 1 || n > pdf.numPages) return;
+      if (!cache.current.has(n))
+        cache.current.set(
+          n,
+          pdf.getPage(n).then(async (pg) => {
+            const scale = (width / pg.getViewport({ scale: 1 }).width) * Math.min(window.devicePixelRatio || 1, 2);
+            const vp = pg.getViewport({ scale });
+            const c = document.createElement("canvas");
+            c.width = vp.width;
+            c.height = vp.height;
+            await pg.render({ canvasContext: c.getContext("2d")!, viewport: vp }).promise;
+            return c;
+          }),
+        );
+      return cache.current.get(n)!;
+    };
+    let live = true;
+    draw(page)?.then((c) => live && stage.current?.replaceChildren(c));
+    draw(page + 1);
+    draw(page - 1);
+    return () => {
+      live = false;
+    };
+  }, [pdf, page]);
+
+  if (error)
+    return (
+      <p className="pdf-msg">
+        Couldn&apos;t show the PDF here. <a href={src}>Open it</a> instead.
+      </p>
+    );
+
+  const total = pdf?.numPages ?? 0;
+  const go = (d: number) => setPage((p) => Math.min(Math.max(1, p + d), total || 1));
+
   return (
     <div className="pdf-pages" aria-label={title}>
-      {state === "loading" && <p className="pdf-msg">Loading the PDF…</p>}
-      {state === "error" && (
-        <p className="pdf-msg">
-          Couldn&apos;t show the PDF here. <a href={src}>Open it</a> instead.
-        </p>
-      )}
-      {state === "ok" && <p className="pdf-msg">{pages} pages · scroll to read</p>}
-      <div ref={box} />
+      <div
+        className="pdf-page"
+        ref={stage}
+        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (touchX.current === null) return;
+          const dx = e.changedTouches[0].clientX - touchX.current;
+          if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+          touchX.current = null;
+        }}
+      >
+        {!pdf && <p className="pdf-msg">Loading the PDF…</p>}
+      </div>
+      <div className="pdf-nav">
+        <button onClick={() => go(-1)} disabled={page <= 1} aria-label="Previous page">‹ Prev</button>
+        <span>{total ? `Page ${page} of ${total}` : "…"}</span>
+        <button onClick={() => go(1)} disabled={!total || page >= total} aria-label="Next page">Next ›</button>
+      </div>
     </div>
   );
 }

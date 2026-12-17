@@ -648,8 +648,13 @@ a.card{color:inherit;text-decoration:none;display:block}
 .doc-list a svg,.sem-card b svg,.guide-grid .go svg{width:16px;height:16px;flex:none}
 /* PDF drawn with PDF.js (phones without a built-in viewer) */
 .pdf-pages{border:1px solid var(--rule);border-radius:18px;background:#e9e5dc;padding:10px;display:flex;flex-direction:column;gap:10px}
-.pdf-pages>div{display:flex;flex-direction:column;gap:10px}
+
 .pdf-page{background:#fff;width:100%;border-radius:6px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .pdf-page canvas{width:100%;height:auto;display:block}
 .pdf-msg{margin:4px 6px;font-size:13.5px;color:var(--mute)}
 .pdf-msg a{color:var(--ox);text-decoration:underline}
+.pdf-pages .pdf-page{aspect-ratio:1/1.414;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+.pdf-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;bottom:10px}
+.pdf-nav span{font-size:14px;color:var(--ink2)}
+.pdf-nav button{font:inherit;font-size:15px;padding:12px 20px;border-radius:999px;border:0;background:var(--ink);color:#fff;cursor:pointer;min-width:96px}
+.pdf-nav button:disabled{opacity:.3;cursor:default}
