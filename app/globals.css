@@ -646,3 +646,10 @@ a.card{color:inherit;text-decoration:none;display:block}
 @media (max-width:900px){.sem-grid{grid-template-columns:1fr}}
 @media (max-width:720px){.doc-list a{flex-wrap:wrap;gap:6px 12px}.doc-list .ty{min-width:0}.prose{font-size:16px}.tbl td,.tbl th{padding:10px 12px}}
 .doc-list a svg,.sem-card b svg,.guide-grid .go svg{width:16px;height:16px;flex:none}
+/* PDF drawn with PDF.js (phones without a built-in viewer) */
+.pdf-pages{border:1px solid var(--rule);border-radius:18px;background:#e9e5dc;padding:10px;display:flex;flex-direction:column;gap:10px}
+.pdf-pages>div{display:flex;flex-direction:column;gap:10px}
+.pdf-page{background:#fff;width:100%;border-radius:6px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pdf-page canvas{width:100%;height:auto;display:block}
+.pdf-msg{margin:4px 6px;font-size:13.5px;color:var(--mute)}
+.pdf-msg a{color:var(--ox);text-decoration:underline}

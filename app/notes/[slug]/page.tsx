@@ -7,6 +7,7 @@ import Arrow from "@/components/Arrow";
 import { COURSES, ROMAN, TYPE_LABEL, UNIVERSITIES, subjectColor } from "@/lib/data";
 import { getNote, relatedNotes } from "@/lib/notes";
 import JsonLd from "@/components/JsonLd";
+import PdfView from "@/components/PdfView";
 import { breadcrumbs, semUrl, SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -96,9 +97,7 @@ export default async function NotePage({ params }: PageProps<"/notes/[slug]">) {
             </div>
           ))}
 
-        <div className="pdf-frame">
-          <iframe src={`/files/${n.slug}.pdf#view=FitH`} title={n.title} loading="lazy" />
-        </div>
+        <PdfView src={`/files/${n.slug}.pdf`} title={n.title} />
 
         {more.length > 0 && (
           <section className="note-more">
