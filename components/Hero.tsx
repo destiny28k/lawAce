@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { OPEN_TAB_EVENT, SEARCH_EVENT, SEARCH_HINTS, type NoteType } from "@/lib/data";
 import Arrow from "./Arrow";
 
-const FACES: [string, string][] = [["A", "#7A1F2B"], ["R", "#23324A"], ["M", "#3B4A2F"], ["K", "#B08D57"]];
 
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -97,12 +96,6 @@ export default function Hero({ have }: { have: NoteType[] }) {
   return (
     <section className="wrap hero">
       <div>
-        <div className="loved">
-          <span className="faces" aria-hidden="true">
-            {FACES.map(([l, c]) => <i key={l} style={{ background: c }}>{l}</i>)}
-          </span>
-          <span>Made by law students, for law students</span>
-        </div>
         <h1>
           <span className="ln"><span>Law is tough.</span></span>
           <span className="ln"><span>Your notes <em>aren&apos;t.</em></span></span>

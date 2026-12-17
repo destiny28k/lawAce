@@ -60,6 +60,14 @@ export default async function NotePage({ params }: PageProps<"/notes/[slug]">) {
           </div>
         </div>
 
+        {n.type !== "notes" &&
+          more.filter((m) => m.type === "notes").map((m) => (
+            <div className="note-callout" key={m.slug}>
+              <span>📘 Revising this paper? <b>Read our free notes for {m.title.split(":")[0]}.</b></span>
+              <Link className="btn dark" href={`/notes/${m.slug}`}>Read the notes <Arrow /></Link>
+            </div>
+          ))}
+
         <div className="pdf-frame">
           <iframe src={`/files/${n.slug}.pdf#view=FitH`} title={n.title} loading="lazy" />
         </div>

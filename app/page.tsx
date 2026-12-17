@@ -7,6 +7,7 @@ import Library, { type LibNote } from "@/components/Library";
 import Quotes from "@/components/Quotes";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
+import NotesShelf from "@/components/NotesShelf";
 import { listNotes, paperCounts } from "@/lib/notes";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -26,12 +27,16 @@ export default async function Home() {
     author: n.author,
     semester: n.semester,
   }));
+  const own = rows
+    .filter((n) => n.type === "notes")
+    .map((n) => ({ slug: n.slug, title: n.title, paper: n.paper, semester: n.semester, pages: n.pages }));
 
   return (
     <>
       <Header />
       <main>
         <Hero have={[...new Set(notes.map((n) => n.type))]} />
+        <NotesShelf notes={own} />
         <StartHere counts={counts} />
         <Ticker />
         <Library notes={notes} />

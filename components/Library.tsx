@@ -15,6 +15,9 @@ export type LibNote = {
   semester: number;
 };
 
+/** Two rows of three cards, then "Load more" adds two rows at a time. */
+const PAGE = 6;
+
 const YEAR = ["First", "First", "Second", "Second", "Third", "Third"];
 
 type Tab = "all" | NoteType;
@@ -99,6 +102,13 @@ export default function Library({ notes }: { notes: LibNote[] }) {
       matches(n) &&
       (!bySem || !sem || n.semester === sem),
   );
+  // Our own subject notes come first; everything else keeps its order.
+  if (tab === "all") visible.sort((a, b) => Number(b.type === "notes") - Number(a.type === "notes"));
+  // Start again at two rows whenever the filter changes.
+  const filterKey = `${tab}|${subject}|${query}|${sem}`;
+  const [shown, setShown] = useState({ key: filterKey, n: PAGE });
+  const limit = shown.key === filterKey ? shown.n : PAGE;
+  const left = visible.length - limit;
   const pyqSems = [1, 2, 3, 4, 5, 6]
     .map((s) => ({ s, n: notes.filter((x) => x.type === "pyq" && x.semester === s).length }))
     .filter((x) => x.n > 0);
@@ -193,7 +203,7 @@ export default function Library({ notes }: { notes: LibNote[] }) {
           </div>
         )}
         <div className="grid">
-          {visible.map((n) => (
+          {visible.slice(0, limit).map((n) => (
             <article className="card" key={n.slug}>
               <div className="row">
                 <span className="ty">{TYPE_LABEL[n.type]} · {n.subject ?? n.paper}</span>
@@ -214,7 +224,7 @@ export default function Library({ notes }: { notes: LibNote[] }) {
                 </span>
                 <span className="ver">
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m3 8 3 3 7-7" /></svg>
-                  {n.type === "act" || n.type === "syllabus" || n.type === "pyq" ? "Official text" : "Checked"}
+                  {n.type === "act" || n.type === "syllabus" || n.type === "pyq" ? "Official text" : n.type === "notes" ? "Free notes" : "Checked"}
                 </span>
               </div>
             </article>
@@ -229,6 +239,13 @@ export default function Library({ notes }: { notes: LibNote[] }) {
             </p>
           )}
         </div>
+        {left > 0 && (
+          <div className="more">
+            <button className="btn line" onClick={() => setShown({ key: filterKey, n: limit + PAGE })}>
+              Load more <span>({left} more)</span>
+            </button>
+          </div>
+        )}
       </section>
     </>
   );
