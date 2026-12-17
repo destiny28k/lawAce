@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Ticker from "@/components/Ticker";
@@ -7,6 +8,8 @@ import Quotes from "@/components/Quotes";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import { listNotes, paperCounts } from "@/lib/notes";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // Notes change whenever one is uploaded, so render on each request.
 export const dynamic = "force-dynamic";

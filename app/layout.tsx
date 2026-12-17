@@ -21,10 +21,14 @@ const playfair = Playfair_Display({ variable: "--font-logo", subsets: ["latin"],
 
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: ["500"] });
 
+const SITE_URL = "https://lawace.in";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "LawAce — The law, annotated",
   description:
     "Past papers, bare acts and the official syllabus for every Mumbai University LLB and BA LLB paper, sorted by semester. Free, no sign-up.",
+  openGraph: { siteName: "LawAce", type: "website" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
