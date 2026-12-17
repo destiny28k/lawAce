@@ -43,6 +43,18 @@ export async function getNote(slug: string): Promise<NoteRow | null> {
   return DB.prepare(`SELECT ${COLS} FROM notes WHERE slug = ? AND published = 1`).bind(slug).first<NoteRow>();
 }
 
+/** Every published document for one LLB (3 years) semester, our own notes first. */
+export async function notesForSemester(sem: number): Promise<NoteRow[]> {
+  const { DB } = await env();
+  const { results } = await DB.prepare(
+    `SELECT ${COLS} FROM notes WHERE published = 1 AND university = 'mu' AND course = 'llb3' AND semester = ?
+     ORDER BY (type = 'notes') DESC, type, title`,
+  )
+    .bind(sem)
+    .all<NoteRow>();
+  return results;
+}
+
 /** Notes for the same paper, for the "more in this subject" list on a note page. */
 export async function relatedNotes(n: NoteRow, limit = 4): Promise<NoteRow[]> {
   const { DB } = await env();

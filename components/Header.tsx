@@ -28,6 +28,8 @@ export default function Header() {
         <nav className="main">
           <Link href="/#shelf">Subjects</Link>
           <Link href="/#library">Library</Link>
+          <Link href="/mumbai-university-llb">Semesters</Link>
+          <Link href="/guides">Guides</Link>
         </nav>
         <div className="hact">
           <Link href="/#start" className="btn dark">

@@ -6,6 +6,8 @@ import Footer from "@/components/Footer";
 import Arrow from "@/components/Arrow";
 import { COURSES, ROMAN, TYPE_LABEL, UNIVERSITIES, subjectColor } from "@/lib/data";
 import { getNote, relatedNotes } from "@/lib/notes";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbs, semUrl, SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +31,7 @@ export default async function NotePage({ params }: PageProps<"/notes/[slug]">) {
   const n = await getNote((await params).slug);
   if (!n) notFound();
   const w = where(n);
+  const semLink = n.university === "mu" && n.course === "llb3" && n.semester >= 1 && n.semester <= 6 ? semUrl(n.semester) : null;
   const more = await relatedNotes(n);
   const mb = !n.file_size ? null : n.file_size < 1048576 ? `${Math.max(1, Math.round(n.file_size / 1024))} KB` : `${(n.file_size / 1048576).toFixed(1)} MB`;
 
@@ -37,8 +40,33 @@ export default async function NotePage({ params }: PageProps<"/notes/[slug]">) {
       <Header />
       <main className="wrap note-page">
         <nav className="crumbs" aria-label="Breadcrumb">
-          <Link href="/">Home</Link> <span>/</span> <Link href="/#start">{w.u}</Link> <span>/</span> {w.c} <span>/</span> {w.s}
+          <Link href="/">Home</Link> <span>/</span> <Link href="/mumbai-university-llb">{w.u}</Link> <span>/</span> {w.c} <span>/</span>{" "}
+          {semLink ? <Link href={semLink}>{w.s}</Link> : w.s}
         </nav>
+        <JsonLd
+          data={[
+            breadcrumbs([
+              ["Home", "/"],
+              ["Mumbai University LLB", "/mumbai-university-llb"],
+              ...(semLink ? ([[w.s, semLink]] as [string, string][]) : []),
+              [n.title, `/notes/${n.slug}`],
+            ]),
+            {
+              "@type": "LearningResource",
+              name: n.title,
+              description: n.summary || `${TYPE_LABEL[n.type]} for ${n.paper}`,
+              url: `${SITE_URL}/notes/${n.slug}`,
+              learningResourceType: TYPE_LABEL[n.type],
+              educationalLevel: `${w.c}, ${w.s}`,
+              about: n.paper,
+              inLanguage: "en-IN",
+              isAccessibleForFree: true,
+              author: { "@type": n.author === "LawAce" ? "Organization" : "Person", name: n.author },
+              ...(n.pages ? { numberOfPages: n.pages } : {}),
+              encoding: { "@type": "MediaObject", contentUrl: `${SITE_URL}/files/${n.slug}.pdf`, encodingFormat: "application/pdf" },
+            },
+          ]}
+        />
 
         <div className="note-head">
           <div>
