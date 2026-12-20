@@ -9,6 +9,7 @@ import { getNote, pastPapersFor, relatedNotes } from "@/lib/notes";
 import { groupPyq, pyqName, yearLabel } from "@/lib/pyq";
 import JsonLd from "@/components/JsonLd";
 import PdfView from "@/components/PdfView";
+import WhatsAppShare from "@/components/WhatsAppShare";
 import { breadcrumbs, semUrl, SITE_URL } from "@/lib/seo";
 import { akaFor, shortName } from "@/lib/syllabus";
 
@@ -111,6 +112,10 @@ export default async function NotePage({ params }: PageProps<"/notes/[slug]">) {
           <div className="note-actions">
             <a className="btn dark" href={`/files/${n.slug}.pdf?download`}>Download PDF <Arrow /></a>
             <a className="btn line" href={`/files/${n.slug}.pdf`} target="_blank" rel="noopener">Open full screen</a>
+            <WhatsAppShare
+              text={`📚 ${n.year && !/\((IPC|CrPC|Evidence Act)\)/.test(n.title) ? `${shortName(n.paper)} question paper ${n.year}` : n.title} (${w.u} LLB${n.semester ? ` Sem ${n.semester}` : ""}): free PDF on LawAce`}
+              url={`${SITE_URL}/notes/${n.slug}`}
+            />
           </div>
         </div>
 

@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import Arrow from "@/components/Arrow";
 import JsonLd from "@/components/JsonLd";
 import Faq from "@/components/Faq";
+import WhatsAppShare from "@/components/WhatsAppShare";
 import { ROMAN, TYPE_LABEL } from "@/lib/data";
 import { papersFor } from "@/lib/syllabus";
 import { notesForSemester, type NoteRow } from "@/lib/notes";
@@ -99,6 +100,12 @@ export default async function SemesterPage({ params }: PageProps<"/mumbai-univer
           Everything for Semester {r} in one place: the {papers.length} papers in the revised CBCS syllabus, and for each one the bare acts,
           past question papers and notes we have. Free to read and download.
         </p>
+
+        <WhatsAppShare
+          text={`📚 Mumbai University LLB Sem ${sem} (BA LLB Sem ${sem + 4}): free question papers year-wise, notes PDF, bare acts and syllabus on LawAce`}
+          url={`${SITE_URL}${semUrl(sem)}`}
+          label="Share this semester on WhatsApp"
+        />
 
         <div className="sem-nav">
           {ROMAN.slice(0, 6).map((x, i) => (
