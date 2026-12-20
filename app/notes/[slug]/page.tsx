@@ -10,6 +10,7 @@ import { groupPyq, pyqName, yearLabel } from "@/lib/pyq";
 import JsonLd from "@/components/JsonLd";
 import PdfView from "@/components/PdfView";
 import { breadcrumbs, semUrl, SITE_URL } from "@/lib/seo";
+import { akaFor, shortName } from "@/lib/syllabus";
 
 export const dynamic = "force-dynamic";
 
@@ -23,12 +24,24 @@ export async function generateMetadata({ params }: PageProps<"/notes/[slug]">): 
   const n = await getNote((await params).slug);
   if (!n) return { title: "Note not found · LawAce" };
   const w = where(n);
-  // A single-year paper is searched as "<paper> question paper <year> mumbai university".
-  const title = n.year
-    ? `${pyqName(n.title)} Question Paper ${n.year} · ${w.u} LLB | LawAce`
-    : `${n.title} · ${n.paper} ${TYPE_LABEL[n.type].toLowerCase()} | LawAce`;
+  // Students search short names ("labour law 2 question paper mumbai university"), so titles lead with them.
+  const short = shortName(n.paper);
+  const sem = n.semester ? ` Sem ${n.semester}` : "";
+  const old = /\((IPC|CrPC|Evidence Act)\)/.test(n.title);
+  const title =
+    n.type === "pyq" && n.year
+      ? `${old ? pyqName(n.title) : short} Question Paper ${n.year} · ${w.u} LLB${sem} | LawAce`
+      : n.type === "pyq"
+        ? `${short} Question Papers PDF · ${w.u} LLB${sem} | LawAce`
+        : n.type === "notes"
+          ? `${short} Notes PDF · ${w.u} LLB${sem} | LawAce`
+          : n.type === "act"
+            ? `${n.title} PDF · ${short} Bare Act | LawAce`
+            : `${n.title} · ${n.paper} ${TYPE_LABEL[n.type].toLowerCase()} | LawAce`;
+  const aka = akaFor(n.paper);
   const description =
-    n.summary || `${TYPE_LABEL[n.type]} for ${n.paper}, ${w.u} ${w.c} ${w.s}. Free to read and download on LawAce.`;
+    (n.summary || `${TYPE_LABEL[n.type]} for ${n.paper}, ${w.u} ${w.c} ${w.s}. Free to read and download on LawAce.`) +
+    (aka.length ? ` For ${n.paper} (${aka.slice(0, 3).join(", ")}).` : "");
   return { title, description, alternates: { canonical: `/notes/${n.slug}` }, openGraph: { title, description, type: "article" } };
 }
 
@@ -36,6 +49,7 @@ export default async function NotePage({ params }: PageProps<"/notes/[slug]">) {
   const n = await getNote((await params).slug);
   if (!n) notFound();
   const w = where(n);
+  const aka = akaFor(n.paper);
   const semLink = n.university === "mu" && n.course === "llb3" && n.semester >= 1 && n.semester <= 6 ? semUrl(n.semester) : null;
   const [more, papers] = await Promise.all([relatedNotes(n), n.type === "pyq" ? pastPapersFor(n) : []]);
   const set = groupPyq(papers)[0];
@@ -82,6 +96,11 @@ export default async function NotePage({ params }: PageProps<"/notes/[slug]">) {
             </div>
             <h1>{n.title}</h1>
             {n.summary && <p className="note-sum">{n.summary}</p>}
+            {aka.length > 0 && (
+              <p className="aka">
+                {w.u} LLB{n.semester ? ` Sem ${n.semester}` : ""} · {n.paper}, also called {aka.join(", ")}.
+              </p>
+            )}
             <ul className="note-meta">
               <li><span>By</span>{n.author}</li>
               <li><span>Course</span>{w.c}, {w.s}</li>

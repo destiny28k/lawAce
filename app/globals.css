@@ -674,3 +674,5 @@ a.card{color:inherit;text-decoration:none;display:block}
 .yr-switch a:hover{border-color:var(--ox);color:var(--ox)}
 .yr-switch b{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
 @media (max-width:720px){.doc-list .pyq-row .yrs{margin-left:0;width:100%}}
+.aka{font-size:14px;color:var(--mute);margin:-8px 0 14px;max-width:70ch}
+.note-head .aka{margin:10px 0 0}

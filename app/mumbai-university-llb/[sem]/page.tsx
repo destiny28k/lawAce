@@ -23,8 +23,10 @@ export async function generateMetadata({ params }: PageProps<"/mumbai-university
   const sem = parse((await params).sem);
   if (!sem) return {};
   const r = ROMAN[sem - 1];
-  const title = `Mumbai University LLB Sem ${r} Notes, Past Papers & Syllabus | LawAce`;
-  const description = `Free Mumbai University LLB (3 years) Semester ${r} study material: every paper in the syllabus, past question papers, bare acts and notes. Also covers BA LLB Sem ${sem + 4}.`;
+  // Students type "sem 5" and short paper names ("labour law 2", "cpc"), so both go in.
+  const shorts = papersFor("mu", "llb3", sem).map((p) => p.aka?.[0] ?? p.name);
+  const title = `Mumbai University LLB Sem ${sem} (Sem ${r}) Question Papers, Notes PDF & Syllabus | LawAce`;
+  const description = `Free Mumbai University LLB Sem ${sem} previous year question papers, notes PDF, bare acts and syllabus for ${shorts.join(", ")}. Also for BA LLB Sem ${sem + 4}.`;
   return { title, description, alternates: { canonical: semUrl(sem) }, openGraph: { title, description } };
 }
 
@@ -92,7 +94,7 @@ export default async function SemesterPage({ params }: PageProps<"/mumbai-univer
           <Link href="/">Home</Link> <span>/</span> <Link href="/mumbai-university-llb">Mumbai University LLB</Link> <span>/</span> Semester {r}
         </nav>
         <div className="eyebrow"><b>●</b> LLB (3 years) · BA LLB Sem {sem + 4}</div>
-        <h1>Mumbai University LLB <em>Sem {r}</em> notes, past papers and syllabus</h1>
+        <h1>Mumbai University LLB <em>Sem {r}</em> (Sem {sem}) question papers, notes and syllabus</h1>
         <p className="note-sum">
           Everything for Semester {r} in one place: the {papers.length} papers in the revised CBCS syllabus, and for each one the bare acts,
           past question papers and notes we have. Free to read and download.
@@ -109,6 +111,12 @@ export default async function SemesterPage({ params }: PageProps<"/mumbai-univer
           return (
             <section className="paper-block" key={p.name}>
               <h2>{p.name}{p.elective && <small> · elective</small>}</h2>
+              {p.aka && (
+                <p className="aka">
+                  {p.aka[0]} question papers, notes PDF, bare acts and syllabus for Mumbai University LLB Sem {sem}
+                  {p.aka.length > 1 && <>. Also called {p.aka.slice(1).join(", ")}</>}.
+                </p>
+              )}
               {items.length ? (
                 <ul className="doc-list">
                   {items.filter((d) => d.type === "notes").map((d) => (
@@ -123,7 +131,7 @@ export default async function SemesterPage({ params }: PageProps<"/mumbai-univer
                   {groupPyq(items).map((set) => (
                     <li key={`pyq-${p.name}`} className="pyq-row">
                       <span className="ty ty-pyq">{TYPE_LABEL.pyq}</span>
-                      <span className="pyq-name">{set.name} question papers</span>
+                      <span className="pyq-name">{p.aka?.[0] ?? set.name} question papers</span>
                       <span className="yrs">
                         {set.years.map((d) => (
                           <Link key={d.slug} href={`/notes/${d.slug}`}>{yearLabel(d)}</Link>

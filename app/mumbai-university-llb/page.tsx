@@ -10,7 +10,7 @@ import { papersFor } from "@/lib/syllabus";
 import { breadcrumbs, faqPage, semUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Mumbai University LLB Notes, Past Papers & Syllabus (Sem I–VI) | LawAce",
+  title: "Mumbai University LLB & BA LLB Previous Year Question Papers, Notes PDF (Sem 1–6) | LawAce",
   description:
     "Free Mumbai University LLB and BA LLB study material, semester by semester: subjects, past question papers, bare acts, notes and the latest CBCS syllabus.",
   alternates: { canonical: "/mumbai-university-llb" },

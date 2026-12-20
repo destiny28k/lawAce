@@ -10,7 +10,8 @@
  */
 
 /** `same`: the LLB (3 years) paper this one shares its notes with, when it's worded differently. */
-export type Paper = { name: string; shelf?: string; elective?: boolean; same?: string };
+/** `aka`: the short names students type into Google, most common first (e.g. "Labour Law 2"). */
+export type Paper = { name: string; shelf?: string; elective?: boolean; same?: string; aka?: string[] };
 export type CourseId = "llb3" | "llb5" | "llm";
 
 export const SYLLABUS_SOURCE: Record<string, string> = {
@@ -19,46 +20,46 @@ export const SYLLABUS_SOURCE: Record<string, string> = {
 
 const MU_LLB3: Paper[][] = [
   [
-    { name: "Labour Law and Industrial Relations I" },
-    { name: "Law of Torts, Motor Accident Claims and Consumer Protection", shelf: "Law of Torts" },
-    { name: "Law of Contract and Specific Relief", shelf: "Law of Contract" },
-    { name: "Legal Language" },
+    { name: "Labour Law and Industrial Relations I", aka: ["Labour Law 1", "Labour Law I", "LLIR 1", "Industrial Relations Code"] },
+    { name: "Law of Torts, Motor Accident Claims and Consumer Protection", shelf: "Law of Torts", aka: ["Torts", "Law of Torts", "Consumer Protection Act", "MV Act"] },
+    { name: "Law of Contract and Specific Relief", shelf: "Law of Contract", aka: ["Contract 1", "Contract I", "Indian Contract Act", "Specific Relief Act"] },
+    { name: "Legal Language", aka: ["Legal Language", "Legal Writing"] },
   ],
   [
-    { name: "Bharatiya Nyaya Sanhita, 2023", shelf: "Criminal Law · BNS" },
-    { name: "Constitutional Law I", shelf: "Constitutional Law" },
-    { name: "Family Law I", shelf: "Family Law" },
-    { name: "Environmental Law" },
+    { name: "Bharatiya Nyaya Sanhita, 2023", shelf: "Criminal Law · BNS", aka: ["BNS", "IPC", "Criminal Law", "Law of Crimes"] },
+    { name: "Constitutional Law I", shelf: "Constitutional Law", aka: ["Constitution 1", "Constitutional Law 1", "Con Law 1"] },
+    { name: "Family Law I", shelf: "Family Law", aka: ["Family Law 1", "Muslim Law", "Parsi and Christian Law"] },
+    { name: "Environmental Law", aka: ["Environment Law", "Environmental Laws", "EPA 1986"] },
   ],
   [
-    { name: "Administrative Law", shelf: "Administrative Law" },
-    { name: "Transfer of Property", shelf: "Property Law" },
-    { name: "Family Law II", shelf: "Family Law" },
-    { name: "Company Law" },
+    { name: "Administrative Law", shelf: "Administrative Law", aka: ["Admin Law", "Administrative Law"] },
+    { name: "Transfer of Property", shelf: "Property Law", aka: ["TPA", "Transfer of Property Act", "Property Law", "Easement Act"] },
+    { name: "Family Law II", shelf: "Family Law", aka: ["Family Law 2", "Hindu Law", "Hindu Succession Act"] },
+    { name: "Company Law", aka: ["Company Law", "Companies Act 2013"] },
   ],
   [
-    { name: "Jurisprudence / Legal Theory", shelf: "Jurisprudence" },
-    { name: "Contract II", shelf: "Law of Contract" },
-    { name: "Constitutional Law II", shelf: "Constitutional Law" },
-    { name: "Human Rights Law", elective: true },
-    { name: "Criminology and Penology", elective: true },
-    { name: "Bankruptcy Laws", elective: true },
+    { name: "Jurisprudence / Legal Theory", shelf: "Jurisprudence", aka: ["Jurisprudence", "Legal Theory"] },
+    { name: "Contract II", shelf: "Law of Contract", aka: ["Contract 2", "Sale of Goods Act", "Partnership Act"] },
+    { name: "Constitutional Law II", shelf: "Constitutional Law", aka: ["Constitution 2", "Constitutional Law 2", "Con Law 2"] },
+    { name: "Human Rights Law", elective: true, aka: ["Human Rights", "Human Rights Law"] },
+    { name: "Criminology and Penology", elective: true, aka: ["Criminology", "Penology"] },
+    { name: "Bankruptcy Laws", elective: true, aka: ["Bankruptcy Law", "IBC", "Insolvency and Bankruptcy Code"] },
   ],
   [
-    { name: "Civil Procedure Code, 1908 and Limitation Act, 1963" },
-    { name: "Bharatiya Nagarik Suraksha Sanhita, 2023, Juvenile Justice Act, 2015 and POCSO Act, 2012", shelf: "Criminal Procedure · BNSS" },
-    { name: "Labour Law and Industrial Relations II" },
-    { name: "Public International Law" },
+    { name: "Civil Procedure Code, 1908 and Limitation Act, 1963", aka: ["CPC", "Civil Procedure Code", "Limitation Act"] },
+    { name: "Bharatiya Nagarik Suraksha Sanhita, 2023, Juvenile Justice Act, 2015 and POCSO Act, 2012", shelf: "Criminal Procedure · BNSS", aka: ["BNSS", "CrPC", "Criminal Procedure", "JJ Act and POCSO"] },
+    { name: "Labour Law and Industrial Relations II", aka: ["Labour Law 2", "Labour Law II", "LLIR 2", "Social Security Code"] },
+    { name: "Public International Law", aka: ["PIL", "International Law", "Public International Law"] },
   ],
   [
-    { name: "Bharatiya Sakshya Adhiniyam, 2023", shelf: "Evidence · BSA" },
-    { name: "Law of Taxation" },
-    { name: "Intellectual Property Laws", elective: true },
-    { name: "Law of Banking and Negotiable Instruments", elective: true },
-    { name: "Law and Medicine", elective: true },
-    { name: "Law Relating to Women and Children", elective: true },
-    { name: "Law of Insurance", elective: true },
-    { name: "Conflict of Laws", elective: true },
+    { name: "Bharatiya Sakshya Adhiniyam, 2023", shelf: "Evidence · BSA", aka: ["BSA", "Evidence Act", "Law of Evidence", "Evidence"] },
+    { name: "Law of Taxation", aka: ["Taxation", "Tax Law", "Income Tax and GST"] },
+    { name: "Intellectual Property Laws", elective: true, aka: ["IPR", "IP Law", "Intellectual Property Rights"] },
+    { name: "Law of Banking and Negotiable Instruments", elective: true, aka: ["Banking Law", "NI Act", "Negotiable Instruments Act"] },
+    { name: "Law and Medicine", elective: true, aka: ["Law and Medicine", "Medical Law"] },
+    { name: "Law Relating to Women and Children", elective: true, aka: ["Women and Children", "Women and Child Law"] },
+    { name: "Law of Insurance", elective: true, aka: ["Insurance Law", "Insurance"] },
+    { name: "Conflict of Laws", elective: true, aka: ["Conflict of Laws", "Private International Law"] },
   ],
 ];
 
@@ -98,3 +99,12 @@ export function hasSyllabus(uni: string, course?: CourseId) {
 export function papersFor(uni: string, course: CourseId, sem: number): Paper[] {
   return DATA[uni]?.[course]?.[sem - 1] ?? [];
 }
+
+/** Every LLB (3 years) paper by its exact name, for looking up the short names. */
+const BY_NAME = new Map(Object.values(DATA).flatMap((u) => Object.values(u).flat(2)).map((p) => [p.name, p]));
+
+/** The short names students search for a paper (e.g. "Labour Law 2"); empty if none. */
+export const akaFor = (paper: string) => BY_NAME.get(paper)?.aka ?? [];
+
+/** The name students use most for a paper, e.g. "Labour Law 2" for Labour Law and Industrial Relations II. */
+export const shortName = (paper: string) => akaFor(paper)[0] ?? paper;
