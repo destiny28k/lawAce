@@ -9,6 +9,7 @@ import Faq from "@/components/Faq";
 import { ROMAN, TYPE_LABEL } from "@/lib/data";
 import { papersFor } from "@/lib/syllabus";
 import { notesForSemester, type NoteRow } from "@/lib/notes";
+import { groupPyq, yearLabel } from "@/lib/pyq";
 import { breadcrumbs, faqPage, semUrl, SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ const firstName = (p: string) => p.split(",")[0].split(" and ")[0].trim();
 
 function faqsFor(sem: number, papers: string[], docs: NoteRow[]) {
   const r = ROMAN[sem - 1];
-  const pyq = docs.filter((d) => d.type === "pyq").length;
+  const pyq = docs.filter((d) => d.type === "pyq" && d.year).length;
   const acts = docs.filter((d) => d.type === "act").length;
   return [
     {
@@ -41,7 +42,7 @@ function faqsFor(sem: number, papers: string[], docs: NoteRow[]) {
     {
       q: `Where can I get Mumbai University LLB Sem ${r} question papers?`,
       a: pyq
-        ? `LawAce has ${pyq} past question paper sets for Semester ${r}, free to read and download, with no sign-up.`
+        ? `LawAce has ${pyq} past question papers for Semester ${r}, one PDF per exam year (plus every year in one PDF), free to read and download, with no sign-up.`
         : `We are adding Semester ${r} past papers. Until then, check the bare acts and syllabus linked on this page.`,
     },
     {
@@ -110,7 +111,28 @@ export default async function SemesterPage({ params }: PageProps<"/mumbai-univer
               <h2>{p.name}{p.elective && <small> · elective</small>}</h2>
               {items.length ? (
                 <ul className="doc-list">
-                  {items.map((d) => (
+                  {items.filter((d) => d.type === "notes").map((d) => (
+                    <li key={d.slug}>
+                      <Link href={`/notes/${d.slug}`}>
+                        <span className={`ty ty-${d.type}`}>{TYPE_LABEL[d.type]}</span>
+                        {d.title}
+                        <Arrow />
+                      </Link>
+                    </li>
+                  ))}
+                  {groupPyq(items).map((set) => (
+                    <li key={`pyq-${p.name}`} className="pyq-row">
+                      <span className="ty ty-pyq">{TYPE_LABEL.pyq}</span>
+                      <span className="pyq-name">{set.name} question papers</span>
+                      <span className="yrs">
+                        {set.years.map((d) => (
+                          <Link key={d.slug} href={`/notes/${d.slug}`}>{yearLabel(d)}</Link>
+                        ))}
+                        {set.all && <Link href={`/notes/${set.all.slug}`} className="all">All years</Link>}
+                      </span>
+                    </li>
+                  ))}
+                  {items.filter((d) => d.type !== "pyq" && d.type !== "notes").map((d) => (
                     <li key={d.slug}>
                       <Link href={`/notes/${d.slug}`}>
                         <span className={`ty ty-${d.type}`}>{TYPE_LABEL[d.type]}</span>

@@ -26,6 +26,7 @@ export default async function Home() {
     paper: n.paper,
     author: n.author,
     semester: n.semester,
+    year: n.year,
   }));
   const own = rows
     .filter((n) => n.type === "notes")

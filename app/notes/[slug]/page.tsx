@@ -5,7 +5,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Arrow from "@/components/Arrow";
 import { COURSES, ROMAN, TYPE_LABEL, UNIVERSITIES, subjectColor } from "@/lib/data";
-import { getNote, relatedNotes } from "@/lib/notes";
+import { getNote, pastPapersFor, relatedNotes } from "@/lib/notes";
+import { groupPyq, pyqName, yearLabel } from "@/lib/pyq";
 import JsonLd from "@/components/JsonLd";
 import PdfView from "@/components/PdfView";
 import { breadcrumbs, semUrl, SITE_URL } from "@/lib/seo";
@@ -22,7 +23,10 @@ export async function generateMetadata({ params }: PageProps<"/notes/[slug]">): 
   const n = await getNote((await params).slug);
   if (!n) return { title: "Note not found · LawAce" };
   const w = where(n);
-  const title = `${n.title} · ${n.paper} ${TYPE_LABEL[n.type].toLowerCase()} | LawAce`;
+  // A single-year paper is searched as "<paper> question paper <year> mumbai university".
+  const title = n.year
+    ? `${pyqName(n.title)} Question Paper ${n.year} · ${w.u} LLB | LawAce`
+    : `${n.title} · ${n.paper} ${TYPE_LABEL[n.type].toLowerCase()} | LawAce`;
   const description =
     n.summary || `${TYPE_LABEL[n.type]} for ${n.paper}, ${w.u} ${w.c} ${w.s}. Free to read and download on LawAce.`;
   return { title, description, alternates: { canonical: `/notes/${n.slug}` }, openGraph: { title, description, type: "article" } };
@@ -33,7 +37,9 @@ export default async function NotePage({ params }: PageProps<"/notes/[slug]">) {
   if (!n) notFound();
   const w = where(n);
   const semLink = n.university === "mu" && n.course === "llb3" && n.semester >= 1 && n.semester <= 6 ? semUrl(n.semester) : null;
-  const more = await relatedNotes(n);
+  const [more, papers] = await Promise.all([relatedNotes(n), n.type === "pyq" ? pastPapersFor(n) : []]);
+  const set = groupPyq(papers)[0];
+  const choices = set ? [...set.years, ...(set.all ? [set.all] : [])] : [];
   const mb = !n.file_size ? null : n.file_size < 1048576 ? `${Math.max(1, Math.round(n.file_size / 1024))} KB` : `${(n.file_size / 1048576).toFixed(1)} MB`;
 
   return (
@@ -88,6 +94,19 @@ export default async function NotePage({ params }: PageProps<"/notes/[slug]">) {
             <a className="btn line" href={`/files/${n.slug}.pdf`} target="_blank" rel="noopener">Open full screen</a>
           </div>
         </div>
+
+        {choices.length > 1 && (
+          <nav className="yr-switch" aria-label={`${set.name} question papers by year`}>
+            <span>Exam year</span>
+            {choices.map((d) =>
+              d.slug === n.slug ? (
+                <b key={d.slug} aria-current="page">{yearLabel(d)}</b>
+              ) : (
+                <Link key={d.slug} href={`/notes/${d.slug}`}>{yearLabel(d)}</Link>
+              ),
+            )}
+          </nav>
+        )}
 
         {n.type !== "notes" &&
           more.filter((m) => m.type === "notes").map((m) => (
