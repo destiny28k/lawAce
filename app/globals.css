@@ -680,3 +680,5 @@ a.card{color:inherit;text-decoration:none;display:block}
 .btn.wa:hover{background:#1DA851}
 .btn.wa svg{width:18px;height:18px;fill:currentColor;flex:none}
 .seo-page>.btn.wa{margin-top:22px}
+.iq-link{margin:-6px 0 22px;font-size:15px}
+.iq-link a{color:var(--ox);font-weight:500;text-decoration:underline;text-underline-offset:3px}

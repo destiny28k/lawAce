@@ -11,6 +11,7 @@ import { ROMAN, TYPE_LABEL } from "@/lib/data";
 import { papersFor } from "@/lib/syllabus";
 import { notesForSemester, type NoteRow } from "@/lib/notes";
 import { groupPyq, yearLabel } from "@/lib/pyq";
+import { guideForPaper } from "@/lib/guides";
 import { breadcrumbs, faqPage, semUrl, SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -144,6 +145,7 @@ export default async function SemesterPage({ params }: PageProps<"/mumbai-univer
                           <Link key={d.slug} href={`/notes/${d.slug}`}>{yearLabel(d)}</Link>
                         ))}
                         {set.all && <Link href={`/notes/${set.all.slug}`} className="all">All years</Link>}
+                        {guideForPaper(p.name) && <Link href={`/guides/${guideForPaper(p.name)!.slug}`} className="all">Important questions</Link>}
                       </span>
                     </li>
                   ))}

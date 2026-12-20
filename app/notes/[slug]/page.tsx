@@ -12,6 +12,7 @@ import PdfView from "@/components/PdfView";
 import WhatsAppShare from "@/components/WhatsAppShare";
 import { breadcrumbs, semUrl, SITE_URL } from "@/lib/seo";
 import { akaFor, shortName } from "@/lib/syllabus";
+import { guideForPaper } from "@/lib/guides";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +52,7 @@ export default async function NotePage({ params }: PageProps<"/notes/[slug]">) {
   if (!n) notFound();
   const w = where(n);
   const aka = akaFor(n.paper);
+  const guide = guideForPaper(n.paper);
   const semLink = n.university === "mu" && n.course === "llb3" && n.semester >= 1 && n.semester <= 6 ? semUrl(n.semester) : null;
   const [more, papers] = await Promise.all([relatedNotes(n), n.type === "pyq" ? pastPapersFor(n) : []]);
   const set = groupPyq(papers)[0];
@@ -100,6 +102,11 @@ export default async function NotePage({ params }: PageProps<"/notes/[slug]">) {
             {aka.length > 0 && (
               <p className="aka">
                 {w.u} LLB{n.semester ? ` Sem ${n.semester}` : ""} · {n.paper}, also called {aka.join(", ")}.
+              </p>
+            )}
+            {guide && (
+              <p className="iq-link">
+                <Link href={`/guides/${guide.slug}`}>{shortName(n.paper)} important questions from past papers →</Link>
               </p>
             )}
             <ul className="note-meta">
