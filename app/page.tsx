@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import Ticker from "@/components/Ticker";
-import StartHere from "@/components/StartHere";
+import SemesterPick from "@/components/SemesterPick";
 import Library, { type LibNote } from "@/components/Library";
-import Quotes from "@/components/Quotes";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import NotesShelf from "@/components/NotesShelf";
-import { listNotes, paperCounts } from "@/lib/notes";
+import Quotes from "@/components/Quotes";
+import { listNotes } from "@/lib/notes";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -16,7 +15,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [rows, counts] = await Promise.all([listNotes(), paperCounts()]);
+  const rows = await listNotes();
   const notes: LibNote[] = rows.map((n) => ({
     slug: n.slug,
     title: n.title,
@@ -37,9 +36,8 @@ export default async function Home() {
       <Header />
       <main>
         <Hero have={[...new Set(notes.map((n) => n.type))]} />
+        <SemesterPick />
         <NotesShelf notes={own} />
-        <StartHere counts={counts} />
-        <Ticker />
         <Library notes={notes} />
         <Quotes />
       </main>

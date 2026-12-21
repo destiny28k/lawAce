@@ -6,7 +6,7 @@ import Arrow from "@/components/Arrow";
 import JsonLd from "@/components/JsonLd";
 import Faq from "@/components/Faq";
 import { ROMAN } from "@/lib/data";
-import { papersFor } from "@/lib/syllabus";
+import { papersFor, shortName } from "@/lib/syllabus";
 import { breadcrumbs, faqPage, semUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -44,9 +44,19 @@ export default function LlbHub() {
         <div className="sem-grid">
           {[1, 2, 3, 4, 5, 6].map((s) => (
             <Link key={s} href={semUrl(s)} className="sem-card">
-              <span className="eyebrow">LLB Sem {ROMAN[s - 1]} · BA LLB Sem {ROMAN[s + 3]}</span>
-              <ul>{papersFor("mu", "llb3", s).filter((p) => !p.elective).map((p) => <li key={p.name}>{p.name}</li>)}</ul>
-              <b>Open Semester {ROMAN[s - 1]} <Arrow /></b>
+              <span className="sc-top">
+                <span className="sc-n">Sem {s}</span>
+                <span className="sc-ba">BA LLB Sem {s + 4}</span>
+              </span>
+              <span className="sc-sub">Semester {ROMAN[s - 1]} · {papersFor("mu", "llb3", s).length} subjects</span>
+              <span className="chips">
+                {papersFor("mu", "llb3", s).map((p) => (
+                  <span key={p.name} className={p.elective ? "el" : ""} title={p.name}>
+                    {shortName(p.name)}{p.elective ? " (elective)" : ""}
+                  </span>
+                ))}
+              </span>
+              <b>Papers, notes &amp; bare acts <Arrow /></b>
             </Link>
           ))}
         </div>

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { OPEN_TAB_EVENT, SEARCH_EVENT, SEARCH_HINTS, type NoteType } from "@/lib/data";
+import { OPEN_TAB_EVENT, type NoteType } from "@/lib/data";
 import Arrow from "./Arrow";
+import HeroBg from "./HeroBg";
 
 
 const icon = (d: string) => (
@@ -15,53 +16,20 @@ type Need = { label: string; sub: string; href: string; tab?: NoteType; tint: st
 
 /** Tiles for a note type only show once that type has something published. */
 const NEEDS: Need[] = [
-  { label: "My semester", sub: "Pick your uni and sem", href: "#start", tint: "#F3E3E0", ink: "#7A1F2B", icon: icon("M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h6") },
-  { label: "Case briefs", sub: "Facts, issue, held, ratio", href: "#library", tab: "brief", tint: "#E3E8F0", ink: "#23324A", icon: icon("M12 3v18M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z") },
-  { label: "Past papers", sub: "Last 3 years, every paper", href: "#library", tab: "pyq", tint: "#E6ECDF", ink: "#3B4A2F", icon: icon("M9 11l2 2 4-4M5 3h14v18H5z") },
+  { label: "My semester", sub: "Sem 1 to 6, one tap", href: "#start", tint: "#F3E3E0", ink: "#7A1F2B", icon: icon("M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h6") },
+  { label: "Question papers", sub: "Year-wise, 2023 to 2026", href: "#library", tab: "pyq", tint: "#E6ECDF", ink: "#3B4A2F", icon: icon("M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6") },
+  { label: "Important questions", sub: "What repeats in exams", href: "/guides", tint: "#FBF0D2", ink: "#8A6416", icon: icon("M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z") },
+  { label: "Notes", sub: "Unit by unit, free PDF", href: "#shelf", tab: "notes", tint: "#E3E8F0", ink: "#23324A", icon: icon("M4 19.5V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2.5zM20 17v4H6a2 2 0 0 1-2-1.5M9 7h7M9 11h5") },
   { label: "Bare acts", sub: "Every act on your syllabus", href: "#library", tab: "act", tint: "#E3E8F0", ink: "#23324A", icon: icon("M12 3v18M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z") },
-  { label: "Syllabus", sub: "Every paper, unit by unit", href: "#library", tab: "syllabus", tint: "#E6ECDF", ink: "#3B4A2F", icon: icon("M9 11l2 2 4-4M5 3h14v18H5z") },
-  { label: "Exam pattern", sub: "Marks and rules for 2024-25", href: "/notes/llb-examination-pattern-from-2024-25", tint: "#FBF0D2", ink: "#8A6416", icon: icon("M13 2 4 14h7l-1 8 9-12h-7z") },
 ];
 
 function openTab(tab: NoteType) {
   window.dispatchEvent(new CustomEvent(OPEN_TAB_EVENT, { detail: tab }));
 }
 
-function useTypedHint() {
-  const [text, setText] = useState("");
-  useEffect(() => {
-    let i = 0, c = 0, deleting = false;
-    let t: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      const s = SEARCH_HINTS[i];
-      setText(s.slice(0, c));
-      if (!deleting) {
-        c++;
-        if (c > s.length) {
-          deleting = true;
-          t = setTimeout(tick, 1800);
-          return;
-        }
-      } else {
-        c--;
-        if (c < 0) {
-          deleting = false;
-          c = 0;
-          i = (i + 1) % SEARCH_HINTS.length;
-        }
-      }
-      t = setTimeout(tick, deleting ? 28 : 62);
-    };
-    tick();
-    return () => clearTimeout(t);
-  }, []);
-  return text;
-}
-
 export default function Hero({ have }: { have: NoteType[] }) {
-  const hint = useTypedHint();
   const needs = NEEDS.filter((n) => !n.tab || have.includes(n.tab)).slice(0, 4);
-  const input = useRef<HTMLInputElement>(null);
+  const hero = useRef<HTMLElement>(null);
   const stack = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const [marks, setMarks] = useState({ a: false, b: false, margin: false, seal: false });
@@ -73,18 +41,15 @@ export default function Hero({ have }: { have: NoteType[] }) {
       setTimeout(() => setMarks((m) => ({ ...m, margin: true })), 1500),
       setTimeout(() => setMarks((m) => ({ ...m, b: true })), 1700),
     ];
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        input.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      ts.forEach(clearTimeout);
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => ts.forEach(clearTimeout);
   }, []);
+
+  /** Soft spotlight that follows the cursor across the hero. */
+  const spot = (e: React.MouseEvent) => {
+    const r = hero.current!.getBoundingClientRect();
+    hero.current!.style.setProperty("--mx", `${e.clientX}px`);
+    hero.current!.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
 
   const tilt = (e: React.MouseEvent) => {
     const r = stack.current!.getBoundingClientRect();
@@ -94,46 +59,32 @@ export default function Hero({ have }: { have: NoteType[] }) {
   };
 
   return (
-    <section className="wrap hero">
+    <section className="wrap hero" ref={hero} onMouseMove={spot}>
+      <HeroBg />
       <div>
         <h1>
           <span className="ln"><span>Law is tough.</span></span>
-          <span className="ln"><span>Your notes <em>aren&apos;t.</em></span></span>
+          <span className="ln"><span>Your notes <em className="scrawl">aren&apos;t.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16C60 6 120 4 180 9s90 7 114 1" /></svg></em></span></span>
         </h1>
         <p className="lede">
-          Past papers, bare acts and the official syllabus for every Mumbai University LLB paper, sorted by
-          semester. Notes are on the way. Free, and no sign-up needed.
+          Exams coming? <b>Breathe.</b> Every Mumbai University LLB paper is here, sorted by semester: notes, past
+          papers year-wise, and the questions that keep repeating. Free, from a senior who&apos;s been there.
         </p>
-        <div className="needs">
-          <p>What do you need today?</p>
-          <div className="tiles">
-            {needs.map((n) => (
-              <a key={n.label} href={n.href} className="tile" onClick={n.tab ? () => openTab(n.tab!) : undefined}>
-                <span className="ico" style={{ background: n.tint, color: n.ink }}>{n.icon}</span>
-                <span className="tl"><b>{n.label}</b><small>{n.sub}</small></span>
-                <Arrow />
-              </a>
-            ))}
-          </div>
-        </div>
-        <form
-          className="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const q = input.current?.value.trim() ?? "";
-            window.dispatchEvent(new CustomEvent(SEARCH_EVENT, { detail: q }));
-          }}
-        >
-          <div className="box">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <circle cx="9" cy="9" r="6" />
-              <path d="m14 14 4 4" />
-            </svg>
-            <input ref={input} placeholder={hint} aria-label="Search acts and notes" />
-            <kbd>Ctrl K</kbd>
-            <button className="go">Search</button>
-          </div>
-        </form>
+        <ul className="trust">
+          <li>Free forever</li>
+          <li>No sign-up</li>
+          <li>Dec 2025 papers added</li>
+        </ul>
+        <nav className="index" aria-label="Start here">
+          {needs.map((n, i) => (
+            <a key={n.label} href={n.href} onClick={n.tab && n.href === "#library" ? () => openTab(n.tab!) : undefined} style={{ animationDelay: `${0.5 + i * 0.08}s` }}>
+              <small>0{i + 1}</small>
+              <b>{n.label}</b>
+              <span>{n.sub}</span>
+              <Arrow />
+            </a>
+          ))}
+        </nav>
       </div>
 
       <div

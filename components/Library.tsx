@@ -177,7 +177,7 @@ export default function Library({ notes }: { notes: LibNote[] }) {
             <div className="eyebrow"><b>§ 03</b> The library</div>
             <h2>Everything for<br />your <em>paper.</em></h2>
           </div>
-          <p>Past papers from the last three years, bare acts and the official syllabus, each filed under the paper it belongs to. Notes are added as they&apos;re ready.</p>
+          <p>Notes, year-wise past papers, bare acts and the official syllabus, each filed under the paper it belongs to.</p>
         </div>
         <div className="lib-top">
           <div className="tabs">

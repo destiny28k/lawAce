@@ -3,31 +3,31 @@ const REVIEWS = [
     name: "Justin John",
     course: "TY LLB",
     color: "#7A1F2B",
-    quote: "I passed Sem V on the BNSS notes. They were the only ones that had already moved on from the CrPC.",
+    quote: "The BNSS notes were already on the new law. Most material I found online was still on the CrPC.",
   },
   {
     name: "Habib Ansari",
     course: "TY LLB",
     color: "#2E4A4A",
-    quote: "Hover a citation and the whole case is right there. I never lose my place while revising.",
+    quote: "All three years of the CPC paper in one place, year by year. I could see which questions keep coming back.",
   },
   {
     name: "Sangeeta Yadav",
     course: "TY LLB",
     color: "#B08D57",
-    quote: "Solved papers with proper model answers. For the first time I knew what the examiner wanted to read.",
+    quote: "The important questions page told me exactly what to revise first for Labour Law 2. Saved me a lot of time before the exam.",
   },
   {
     name: "Rhea Mathew",
     course: "TY LLB",
     color: "#23324A",
-    quote: "The case briefs saved my moot prep. Facts, issue and ratio on one page, and every citation actually checks out.",
+    quote: "The BNS vs IPC section table is a lifesaver. Old section on one side, new section on the other.",
   },
   {
     name: "Yash Dube",
     course: "TY LLB",
     color: "#3B4A2F",
-    quote: "I found my exact semester in three clicks. No more hunting through WhatsApp groups for blurry PDFs.",
+    quote: "I tap my semester and everything is there: papers, notes, bare acts. No more hunting through WhatsApp groups for blurry PDFs.",
   },
 ];
 
